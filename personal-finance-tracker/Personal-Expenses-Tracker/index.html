@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>SpendWise - Personal Expense Tracker</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+
+    <!-- =========================
+         SIDEBAR
+    ========================== -->
+
+    <aside class="sidebar">
+
+        <div class="logo">
+            <span>💰</span>
+            SpendWise
+        </div>
+
+        <nav>
+
+            <a href="#dashboard" class="nav-item active">
+                🏠 Dashboard
+            </a>
+
+            <a href="#expenses" class="nav-item">
+                💳 Expenses
+            </a>
+
+            <a href="#analytics" class="nav-item">
+                📊 Analytics
+            </a>
+
+            <a href="#budget-section" class="nav-item">
+                🎯 Budget
+            </a>
+
+            <a href="#settings" class="nav-item">
+                ⚙️ Settings
+            </a>
+
+        </nav>
+
+    </aside>
+
+
+    <!-- =========================
+         MAIN CONTENT
+    ========================== -->
+
+    <main class="main-content">
+
+        <!-- TOP BAR -->
+
+        <header class="topbar">
+
+            <div>
+                <h1>Personal Finance Dashboard</h1>
+
+                <p>Good day! 👋 Manage your money smartly.</p>
+            </div>
+
+            <div class="user-area">
+
+                <button class="notification-btn">
+                    🔔
+                </button>
+
+                <div class="avatar">
+                    V
+                </div>
+
+            </div>
+
+        </header>
+
+
+        <!-- =========================
+             DASHBOARD
+        ========================== -->
+
+        <section id="dashboard" class="dashboard-section">
+
+            <!-- SUMMARY CARDS -->
+
+            <div class="summary-grid">
+
+                <div class="summary-card">
+
+                    <div class="card-icon">
+                        🎯
+                    </div>
+
+                    <div>
+                        <p>Monthly Budget</p>
+
+                        <h2 id="budget">
+                            ₹0
+                        </h2>
+                    </div>
+
+                </div>
+
+
+                <div class="summary-card">
+
+                    <div class="card-icon">
+                        💸
+                    </div>
+
+                    <div>
+                        <p>Total Spent</p>
+
+                        <h2 id="totalSpent">
+                            ₹0
+                        </h2>
+                    </div>
+
+                </div>
+
+
+                <div class="summary-card">
+
+                    <div class="card-icon">
+                        💰
+                    </div>
+
+                    <div>
+                        <p>Remaining</p>
+
+                        <h2 id="remaining">
+                            ₹0
+                        </h2>
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- =========================
+                 BUDGET SECTION
+            ========================== -->
+
+            <section id="budget-section" class="content-card">
+
+                <div class="section-title">
+
+                    <div>
+                        <h2>Set Monthly Budget</h2>
+
+                        <p>
+                            Set your spending limit for this month.
+                        </p>
+                    </div>
+
+                </div>
+
+
+                <div class="budget-form">
+
+                    <input
+                        type="number"
+                        id="budgetInput"
+                        placeholder="Enter monthly budget"
+                        min="0"
+                    >
+
+                    <button onclick="setBudget()">
+                        Set Budget
+                    </button>
+
+                </div>
+
+            </section>
+
+
+            <!-- =========================
+                 ANALYTICS
+            ========================== -->
+
+            <section id="analytics" class="analytics-grid">
+
+                <!-- BUDGET PROGRESS -->
+
+                <div class="content-card">
+
+                    <div class="section-title">
+
+                        <div>
+                            <h2>Budget Progress</h2>
+
+                            <p id="budgetStatus">
+                                Set a budget to start tracking.
+                            </p>
+                        </div>
+
+                    </div>
+
+
+                    <div class="progress-container">
+
+                        <div class="progress-bar">
+
+                            <div
+                                id="budgetProgress"
+                                class="progress-fill">
+                            </div>
+
+                        </div>
+
+                        <div class="progress-info">
+
+                            <span id="progressSpent">
+                                ₹0 spent
+                            </span>
+
+                            <span id="progressBudget">
+                                ₹0 budget
+                            </span>
+
+                        </div>
+
+                    </div>
+
+
+                    <h3 id="progressPercentage">
+                        0%
+                    </h3>
+
+                    <p id="progressMessage">
+                        Add expenses and set a budget to see your progress.
+                    </p>
+
+                </div>
+
+
+                <!-- WEEKLY CHART -->
+
+                <div class="content-card">
+
+                    <div class="section-title">
+
+                        <div>
+                            <h2>Weekly Spending</h2>
+
+                            <p>Last 7 days</p>
+                        </div>
+
+                    </div>
+
+                    <div class="chart-container">
+                        <canvas id="weeklyChart"></canvas>
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- =========================
+                 CATEGORY CHART
+            ========================== -->
+
+            <section class="content-card">
+
+                <div class="section-title">
+
+                    <div>
+                        <h2>Spending by Category</h2>
+
+                        <p>Where your money goes</p>
+                    </div>
+
+                </div>
+
+                <div class="chart-container category-chart">
+                    <canvas id="expenseChart"></canvas>
+                </div>
+
+            </section>
+
+
+            <!-- =========================
+                 SMART INSIGHTS
+            ========================== -->
+
+            <section class="content-card">
+
+                <div class="section-title">
+
+                    <div>
+                        <h2>💡 Smart Insights</h2>
+
+                        <p>Quick analysis of your spending.</p>
+                    </div>
+
+                </div>
+
+
+                <div class="insights-grid">
+
+                    <div class="insight-card">
+
+                        <span>🏆</span>
+
+                        <div>
+                            <p>Highest Category</p>
+
+                            <h3 id="highestCategory">
+                                -
+                            </h3>
+                        </div>
+
+                    </div>
+
+
+                    <div class="insight-card">
+
+                        <span>📅</span>
+
+                        <div>
+                            <p>Average Daily Spend</p>
+
+                            <h3 id="averageDaily">
+                                ₹0
+                            </h3>
+                        </div>
+
+                    </div>
+
+
+                    <div class="insight-card">
+
+                        <span>💰</span>
+
+                        <div>
+                            <p>Remaining Budget</p>
+
+                            <h3 id="insightRemaining">
+                                ₹0
+                            </h3>
+                        </div>
+
+                    </div>
+
+
+                    <div class="insight-card">
+
+                        <span>🧾</span>
+
+                        <div>
+                            <p>Total Transactions</p>
+
+                            <h3 id="transactionCount">
+                                0
+                            </h3>
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <div class="smart-message">
+
+                    <strong>Smart Tip:</strong>
+
+                    <span id="smartMessage">
+                        Add some expenses to get personalized insights.
+                    </span>
+
+                </div>
+
+            </section>
+
+
+            <!-- =========================
+                 ADD EXPENSE
+            ========================== -->
+
+            <section id="expenses" class="content-card">
+
+                <div class="section-title">
+
+                    <div>
+                        <h2>Add New Expense</h2>
+
+                        <p>Record your daily spending.</p>
+                    </div>
+
+                </div>
+
+
+                <div class="expense-form">
+
+                    <div class="form-group">
+
+                        <label>
+                            Description
+                        </label>
+
+                        <input
+                            type="text"
+                            id="description"
+                            placeholder="e.g. Lunch"
+                        >
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label>
+                            Amount
+                        </label>
+
+                        <input
+                            type="number"
+                            id="amount"
+                            placeholder="₹ Amount"
+                            min="0"
+                        >
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label>
+                            Category
+                        </label>
+
+                        <select id="category">
+
+                            <option value="Food">
+                                Food
+                            </option>
+
+                            <option value="Transport">
+                                Transport
+                            </option>
+
+                            <option value="Shopping">
+                                Shopping
+                            </option>
+
+                            <option value="Bills">
+                                Bills
+                            </option>
+
+                            <option value="Entertainment">
+                                Entertainment
+                            </option>
+
+                            <option value="Education">
+                                Education
+                            </option>
+
+                            <option value="Health">
+                                Health
+                            </option>
+
+                            <option value="Other">
+                                Other
+                            </option>
+
+                        </select>
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label>
+                            Date
+                        </label>
+
+                        <input
+                            type="date"
+                            id="date"
+                        >
+
+                    </div>
+
+
+                    <button
+                        class="add-expense-btn"
+                        onclick="addExpense()"
+                    >
+                        + Add Expense
+                    </button>
+
+                </div>
+
+            </section>
+
+
+            <!-- =========================
+                 RECENT TRANSACTIONS
+            ========================== -->
+
+            <section class="content-card">
+
+                <div class="transactions-header">
+
+                    <div>
+
+                        <h2>
+                            Recent Transactions
+                        </h2>
+
+                        <p>
+                            Search and manage your expenses
+                        </p>
+
+                    </div>
+
+
+                    <button
+                        class="export-btn"
+                        onclick="exportCSV()"
+                    >
+                        📥 Export CSV
+                    </button>
+
+                </div>
+
+
+                <!-- FILTERS -->
+
+                <div class="expense-filters">
+
+                    <input
+                        type="text"
+                        id="searchExpense"
+                        placeholder="🔍 Search expenses..."
+                        oninput="filterExpenses()"
+                    >
+
+
+                    <select
+                        id="categoryFilter"
+                        onchange="filterExpenses()"
+                    >
+
+                        <option value="All">
+                            All Categories
+                        </option>
+
+                        <option value="Food">
+                            Food
+                        </option>
+
+                        <option value="Transport">
+                            Transport
+                        </option>
+
+                        <option value="Shopping">
+                            Shopping
+                        </option>
+
+                        <option value="Bills">
+                            Bills
+                        </option>
+
+                        <option value="Entertainment">
+                            Entertainment
+                        </option>
+
+                        <option value="Education">
+                            Education
+                        </option>
+
+                        <option value="Health">
+                            Health
+                        </option>
+
+                        <option value="Other">
+                            Other
+                        </option>
+
+                    </select>
+
+
+                    <select
+                        id="dateFilter"
+                        onchange="filterExpenses()"
+                    >
+
+                        <option value="All">
+                            All Dates
+                        </option>
+
+                        <option value="Today">
+                            Today
+                        </option>
+
+                        <option value="Week">
+                            This Week
+                        </option>
+
+                        <option value="Month">
+                            This Month
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+                <!-- EXPENSE LIST -->
+
+                <div id="expenseList">
+
+                    <!-- JavaScript adds expenses here -->
+
+                </div>
+
+            </section>
+
+
+            <!-- SETTINGS -->
+
+            <section
+                id="settings"
+                class="content-card settings-card"
+            >
+
+                <div class="section-title">
+
+                    <div>
+                        <h2>⚙️ Settings</h2>
+
+                        <p>
+                            Your data is stored locally in this browser.
+                        </p>
+                    </div>
+
+                </div>
+
+
+                <button
+                    class="clear-btn"
+                    onclick="clearAllData()"
+                >
+                    Clear All Data
+                </button>
+
+            </section>
+
+        </section>
+
+    </main>
+
+
+    <!-- JAVASCRIPT -->
+
+    <script src="script.js"></script>
+
+</body>
+
+</html>
