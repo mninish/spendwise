@@ -1,6 +1,6 @@
 # SpendWise 2.0 — Technical Risk Register
 
-**Date:** 2026-12-18 (revision 2: 2026-12-20) · Evidence tags: `PROJECT_CONTEXT.md` §1.
+**Date:** 2026-12-18 (revision 2: 2026-12-20; revision 3, Phase 2C: 2026-12-20) · Evidence tags: `PROJECT_CONTEXT.md` §1.
 
 **Scoring:** Likelihood (L) and Impact (I) each 1–5. **Score = L × I.** Bands: **15–25 Critical · 10–14 High · 5–9 Medium · 1–4 Low.** Scores are my judgement, not measurements; where a risk is already **certain** (verified), L = 5.
 
@@ -38,6 +38,24 @@ Where this section and a row in §1 disagree, **this section wins**. Evidence ta
 | R-37 | **oxlint or TypeScript-7 tooling gaps** — boundary or accessibility lint rules unavailable, or a tool needing TypeScript < 6.1 | 3 | 3 | 9 | D-18 answered in Stage 2D; fallback to a tiny script test or ESLint |
 | R-38 | **Windows environment friction** — PowerShell script policy, synced folders, path length, file locks | 3 | 2 | 6 | Standards §13; plans use PowerShell and note `npm.cmd` workaround |
 | R-39 | **Version drift between install stages** | 2 | 3 | 6 | Lockfile committed; `save-exact`; checks after every install |
+
+---
+
+## 0.1 Revision 3 changes (Phase 2C)
+
+Where this section and a row in §1 disagree, **this section wins**. Evidence is from command output you pasted (**[V]**) unless marked.
+
+| ID | Change |
+|---|---|
+| R-04 TypeScript 7 vs lint toolchain | Reduced to **L2 × I3 = 6**. TypeScript 7.0.2, Oxlint 1.98.0, Vite 8.4.4, Tailwind 4.3.5 and Prettier 3.10.3 are installed together; build, lint and the formatting check exit 0 in the final run **[V]** (earlier formatting runs failed only on starter files; `PHASE_2C_COMPLETION_REPORT.md` §2.1.1). Remaining: tools we add later (Vitest, Playwright, Dexie, Zod, React Hook Form types) may lag TypeScript 7 |
+| R-12 Many new major versions | Partly burned down: two clean installs, 0 vulnerabilities, no peer errors **[V]**. Closes after 2E (`npm ci` from clean) |
+| R-37 Oxlint or TypeScript 7 tooling gaps | Unchanged (9). Oxlint runs with two explicit rules and no boundary or accessibility rules. D-18 is answered in Stage 2D |
+| R-38 Windows environment friction | Unchanged (6). Observed in 2B–2C: Git's pager (`less`) swallowed pasted commands and `less` wrote two stray files into the repository (removed with `git clean`); the repository was moved out of OneDrive. Mitigation: `$env:GIT_PAGER = 'cat'` and `git --no-pager` in every command |
+| R-39 Version drift between install stages | Reduced to **L2 × I2 = 4**. `save-exact` is on for new packages and the lockfile pins everything; template packages still use `^`/`~` ranges (see `DEPENDENCY_INSTALLATION_REPORT.md` §5) |
+| **R-40 (new)** Web fonts not loaded; ₹ glyph coverage | **L4 × I2 = 8.** The shell shows fallback fonts. Instrument Serif has no ₹ glyph; Manrope and IBM Plex Mono include it only in their latin-ext subsets **[V-P1]**. Mitigation: self-host latin-ext subsets in Phase 5 and render amounts in the sans or mono face; check ₹ rendering visually |
+| **R-41 (new)** Node 26 engine compatibility unverified for the full dependency tree | **L2 × I2 = 4.** No `EBADENGINE` was seen in pasted output, but the 2B install output began after any early warnings, and the Phase 2A per-package check was blocked **[V-P1]**. Mitigation: a clean `npm ci` in Stage 2E, reading every warning |
+
+Resolved in 2C: the standards file's `strict` assumption (now **[V]**: on by default in TypeScript 7.0.2 and set explicitly), and D-08 (handoff mode: ADR-015 accepted via B-3, in use since 2B).
 
 ---
 
@@ -117,7 +135,7 @@ Architecture decisions are recorded in `ARCHITECTURE_DECISION_RECORD.md`. Open i
 | D-05 | Repository layout | **Decided:** `v2/` beside v1 (ADR-001) | — | — |
 | D-06 | Currency scope | **Decided:** INR default, extensible model (ADR-004) | — | — |
 | D-07 | Scope beyond parity | **Income decided in scope** (ADR-007); accounts, transfers, recurring later | — | — |
-| D-08 | Handoff mode | Proposed (ADR-015) | Via B-3 | 2B |
+| D-08 | Handoff mode | **Decided** (ADR-015, approved as B-3) | — | — |
 | D-09 | Free host | Open | No | Phase 9 |
 | D-10 | Budget mapping | Open | No | Phase 4 |
 | D-11 | Legacy retention | Open | No | Phase 4 |
@@ -152,4 +170,4 @@ Every item here is a claim I did **not** verify and that should be checked befor
 
 **Technical blockers: none.** For Phase 2B, the only gates are your approval and the confirmations B-1…B-5 in `PHASE_2A_BASELINE_REPORT.md` §8.1.
 
-**Information still missing (non-blocking):** how v1 is hosted (D-01); whether real records exist (D-16); Node 26 support of every package beyond the five ranges I checked (npm reports it at install time); the contents of the Vite template's config files (captured in Stage 2B, criterion A-13).
+**Information still missing (non-blocking):** how v1 is hosted (D-01); whether real records exist (D-16); Node 26 support of every package beyond the five ranges I checked (npm reports it at install time) (no `EBADENGINE` warning seen in pasted output through Phase 2C; a clean `npm ci` in Stage 2E will confirm; R-41). The template's config files were captured in Stages 2B and 2C (ADR-003 note, `CONFIGURATION_REFERENCE.md`).

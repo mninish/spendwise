@@ -39,7 +39,8 @@ Structure: `PHASE_2A_BASELINE_REPORT.md` §5. Create folders only when the first
 
 ## 4. TypeScript
 
-- `strict` on (the template enables it **[ASSUMPTION — confirm in 2B]**). No `any` without a comment saying why. Prefer `unknown` plus a Zod parse at boundaries.
+- `strict` on (**[V]** confirmed in 2B–2C: on by default in TypeScript 7.0.2 and now set explicitly in both tsconfig files). No `any` without a comment saying why. Prefer `unknown` plus a Zod parse at boundaries.
+- Formatting is Prettier (`.prettierrc.json`). Run `npm run format` before committing and `npm run format:check` to verify. Oxlint does not check formatting. Use the `@/` alias for imports across folders (see `APPLICATION_ARCHITECTURE.md`).
 - Validate **data entering the app** (forms, imports, migration) with Zod. Do not re-validate data the app wrote itself on every read.
 - Return explicit results for expected failures (e.g. `{ ok: false, error }`) instead of throwing for validation problems.
 

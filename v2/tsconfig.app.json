@@ -16,6 +16,12 @@
     "noEmit": true,
     "jsx": "react-jsx",
 
+    /* Path alias: @/ -> src/ (mirrored in vite.config.ts) */
+    "paths": { "@/*": ["./src/*"] },
+
+    /* Type safety */
+    "strict": true,
+
     /* Linting */
     "noUnusedLocals": true,
     "noUnusedParameters": true,
