@@ -1,8 +1,43 @@
 # SpendWise 2.0 — Technical Risk Register
 
-**Date:** 2026-12-18 · Evidence tags: `PROJECT_CONTEXT.md` §1.
+**Date:** 2026-12-18 (revision 2: 2026-12-20) · Evidence tags: `PROJECT_CONTEXT.md` §1.
 
 **Scoring:** Likelihood (L) and Impact (I) each 1–5. **Score = L × I.** Bands: **15–25 Critical · 10–14 High · 5–9 Medium · 1–4 Low.** Scores are my judgement, not measurements; where a risk is already **certain** (verified), L = 5.
+
+---
+
+## 0. Revision 2 changes (Phase 2A)
+
+Where this section and a row in §1 disagree, **this section wins**. Evidence tags now include **[USER]** and **[REC]** (`PROJECT_CONTEXT.md` §1).
+
+**Resolved**
+
+| ID | Why |
+|---|---|
+| R-28 Git baseline unknown | You confirmed the repository, branch `develop`, tag `v1-final`, and baseline commit `8a4b09b` **[USER]** |
+| R-31 Node below 22.12 | You confirmed Node v26.14.0 **[USER]**; it satisfies the ranges recorded in Phase 1 |
+
+**Changed**
+
+| ID | Change |
+|---|---|
+| R-04 TypeScript 7 vs lint toolchain | Reduced to **L3 × I3 = 9**. The official Vite template uses TypeScript ~7.0.2 with **oxlint** and no ESLint **[V]**, which avoids the `typescript-eslint` conflict. Remaining risk: tools lagging TypeScript 7, and oxlint rule coverage (R-37). Fallback: `typescript ~6.0.3` + ESLint **[V-P1]** |
+| R-01 v2 cannot see v1 data | Reduced to **L3 × I5 = 15**: the backup-file path is now primary (ADR-008), so same-origin reads are optional. v1 hosting is still unconfirmed |
+| R-08 Delivery/verification limits | Mitigated: you run commands locally on Windows and paste results (ADR-015) |
+| R-07 Scope explosion | Raised by income scope. Mitigation: starter insight rule set, staged dependencies, proportionality (ADR-013) |
+| R-12 Many new major versions | Mitigated by incremental installs and a real spike (2B–2E) |
+| R-09 Dirty legacy data | Unchanged, but the real-data rehearsal is **conditional** on records existing (D-16) |
+
+**New**
+
+| ID | Risk | L | I | Score | Mitigation |
+|---|---|---|---|---|---|
+| R-34 | **Income model ambiguity** — refunds, signed vs positive amounts, savings-rate meaning when income is 0 | 3 | 3 | 9 | ADR-007: positive amounts plus `kind`; savings rate undefined when income is 0; decide refunds in D-14 before Phase 3 |
+| R-35 | **Real financial data committed to Git** (the repository may be public — unconfirmed) | 2 | 5 | 10 | `.gitignore` rules for backup/export files; backups kept outside the repository; synthetic test data only (Standards §7, §10) |
+| R-36 | **Windows line endings** change hashes or make Git report v1 files as modified | 3 | 3 | 9 | Two hashes in the manifest (LF-normalized and raw); `.gitattributes` scoped to `v2/` only; `git diff --exit-code v1-final` as the check |
+| R-37 | **oxlint or TypeScript-7 tooling gaps** — boundary or accessibility lint rules unavailable, or a tool needing TypeScript < 6.1 | 3 | 3 | 9 | D-18 answered in Stage 2D; fallback to a tiny script test or ESLint |
+| R-38 | **Windows environment friction** — PowerShell script policy, synced folders, path length, file locks | 3 | 2 | 6 | Standards §13; plans use PowerShell and note `npm.cmd` workaround |
+| R-39 | **Version drift between install stages** | 2 | 3 | 6 | Lockfile committed; `save-exact`; checks after every install |
 
 ---
 
@@ -15,7 +50,7 @@
 | **R-01** | **v2 cannot see v1's data** because `localStorage` is per-origin. A different host, port, path-on-shared-host, or `file://` vs `http://` makes the user's history appear to have vanished. | Origin rule is standard browser behaviour **[ASSUMPTION]**; v1 hosting **[UNVERIFIED]** | 4 | 5 | **20** | Resolve D-01 first. Plan **both** paths: same-origin direct read, and file-based import of a raw backup (Appendix B snippet). Never rely on a single path. | 2/4 | Open |
 | **R-02** | **Migration bug destroys or corrupts data.** | — | 2 | 5 | **10** | Non-destructive by design: legacy keys are **never** modified or deleted by v2; mandatory backup before any write; single-transaction commit; journal; reconciliation; rollback. See `DATA_MIGRATION_STRATEGY.md`. | 4 | Mitigated by design |
 | **R-03** | **Local-first data loss** — user clears site data, browser evicts storage, device is lost or reset. IndexedDB is not a backup. Safari/iOS may evict script-writable storage for non-installed sites after a period of inactivity. | Eviction behaviour **[ASSUMPTION]** — verify per browser before release | 3 | 5 | **15** | Request persistent storage (`navigator.storage.persist()`); installable PWA; **first-class full-fidelity export/import**; backup-age indicator and reminders; optional File System Access API auto-backup where supported; plain-language privacy/backup explainer. | 4/8 | Open |
-| **R-04** | **TypeScript 7 conflicts with the lint toolchain.** `typescript-eslint@8.76.0` accepts `typescript >=4.8.4 <6.1.0`; npm `latest` is **7.1.2**. A plain install of both yields a peer conflict. | **[V-REG]** Reproduced: `npm install --package-lock-only typescript@7.1.2 eslint typescript-eslint` fails with `ERESOLVE … peer typescript@">=4.8.4 <6.1.0" from typescript-eslint@8.76.0`. The entire stack plus tooling resolves cleanly with `typescript@~6.0.3`. | 5 | 3 | **15** | **D-02:** pin `typescript@~6.0.3` (latest 6.x on registry; inside the supported range) and revisit TS 7 once tooling declares support. Verify with a scaffold spike before Phase 3. | 2 | **Open — needs decision** |
+| **R-04** | *(Revised — see §0)* **TypeScript 7 conflicts with the lint toolchain.** `typescript-eslint@8.76.0` accepts `typescript >=4.8.4 <6.1.0`; npm `latest` is **7.1.2**. A plain install of both yields a peer conflict. | **[V-REG]** Reproduced: `npm install --package-lock-only typescript@7.1.2 eslint typescript-eslint` fails with `ERESOLVE … peer typescript@">=4.8.4 <6.1.0" from typescript-eslint@8.76.0`. The entire stack plus tooling resolves cleanly with `typescript@~6.0.3`. | 5 | 3 | **15** | **D-02:** pin `typescript@~6.0.3` (latest 6.x on registry; inside the supported range) and revisit TS 7 once tooling declares support. Verify with a scaffold spike before Phase 3. | 2 | **Open — needs decision** |
 | **R-05** | **No test net around money maths.** v1 has zero tests, and its calculations are verifiably wrong in places. A rewrite can reproduce, or newly introduce, errors silently. | [V-CODE], [V-TEST] | 4 | 4 | **16** | Build the domain core first (pure TypeScript, injected clock, integer minor units) with Vitest, including a golden-fixture suite and property-based tests (see R-29); gate every later phase on its pass. | 3 | Open |
 | **R-06** | **Parity regression.** Users lose a v1 behaviour they rely on. | `FEATURE_INVENTORY.md` | 3 | 4 | **12** | Explicit parity gate checklist (FEAT-01…13), each with an automated test, before v1 is retired. | 6 | Open |
 | **R-07** | **Scope explosion.** "Intelligent adaptive workspace" is much larger than v1's 17 functions. Risk of never reaching a usable release. | — | 4 | 4 | **16** | Parity first, intelligence second. Hard phase exit criteria. D-07 fixes scope for 2.0. | All | Open |
@@ -44,7 +79,7 @@
 | **R-25** | **Legacy writes after migration.** If the user keeps using v1 after importing, data diverges. | — | 3 | 3 | **9** | Idempotent re-import (fingerprints), "import new rows only" mode; recommend freezing v1 after cutover; D-11. | 4/9 |
 | **R-26** | **Multi-tab in v2** (same lost-update class as v1). | v1 behaviour **[V-TEST]** | 3 | 3 | **9** | IndexedDB transactions are per-operation (no whole-array overwrite); `liveQuery` updates other tabs; Web Locks around migration/import **[ASSUMPTION: API availability]**. | 4 |
 | **R-27** | **CSV/JSON import as an attack or corruption vector** (formula injection on export; malformed rows or oversized files on import). | **[V-CODE]** for v1 export | 2 | 3 | **6** | Zod-validate every import; size limit; neutralise formula prefixes on export; escape-by-default rendering; ban `dangerouslySetInnerHTML` via lint rule. | 4/6 |
-| **R-28** | **Git baseline unknown.** No history is visible, so rollback of v1 itself is unproven. | **[UNVERIFIED]** | 3 | 3 | **9** | Before Phase 2: tag/branch `v1-final`; keep v1 files untouched; v2 on its own branch/folder (D-05). | 2 |
+| **R-28** | *(Resolved — see §0)* **Git baseline unknown.** No history is visible, so rollback of v1 itself is unproven. | **[UNVERIFIED]** | 3 | 3 | **9** | Before Phase 2: tag/branch `v1-final`; keep v1 files untouched; v2 on its own branch/folder (D-05). | 2 |
 
 ### 1.3 Low
 
@@ -52,7 +87,7 @@
 |---|---|---|
 | **R-29** | Property-based testing library (`fast-check@5.0.1` **[V-REG]**) is an extra, unapproved dependency. | Request approval at Phase 3; fall back to table-driven tests. |
 | **R-30** | Router is not in the proposed stack. `react-router@8.5.5` needs Node **≥ 22.22.0** and React ≥ 19.2.7 **[V-REG]**; `@tanstack/react-router@1.171.0` has no such Node constraint listed. | Decision D-12; spike both if needed. |
-| **R-31** | User's Node is below 22.12 (Vitest 5 would not run). | **[UNVERIFIED]** — check `node -v` (see audit §2.3); use a Node version manager. |
+| **R-31** | *(Resolved — see §0)* User's Node is below 22.12 (Vitest 5 would not run). | **[UNVERIFIED]** — check `node -v` (see audit §2.3); use a Node version manager. |
 | **R-32** | Locale/currency hard-coded to INR in v1. | D-06; `Intl.NumberFormat` with settings-driven locale/currency from day one. |
 | **R-33** | Browser coverage: v1 tests ran in Chromium only. | Playwright projects for Chromium, Firefox and WebKit in Phase 8. |
 
@@ -63,29 +98,36 @@
 Details and the full table are in `PROPOSED_ARCHITECTURE.md` §2. In brief **[V-REG]**:
 
 - **Resolved cleanly (lockfile-only, no peer conflicts):** react, react-dom, typescript, vite, @vitejs/plugin-react, tailwindcss, @tailwindcss/vite, motion, recharts, zustand, dexie, zod, react-hook-form, @hookform/resolvers, lucide-react, date-fns, vite-plugin-pwa, vitest, @playwright/test, @types/react, @types/react-dom. A second resolution adding the recommended extras (`dexie-react-hooks`, `typescript-eslint`, `eslint`, `jsdom`, Testing Library, `fake-indexeddb`, `react-router`, `fast-check`, `prettier`, `@axe-core/playwright`, `@vitest/coverage-v8`, font packages) with `typescript@~6.0.3` also resolved with no conflicts.
-- **Conflict:** `typescript-eslint@8.76.0` ⟷ `typescript@7.1.2` (R-04).
+- **Conflict:** `typescript-eslint@8.76.0` ⟷ `typescript@7.1.2` (R-04). *Revision 2: the Vite template uses oxlint, which avoids this; see ADR-003.*
 - **Node floor:** 22.12+ (Vitest 5); 22.22+ if `react-router@8` is chosen.
 - **Not in your list but needed:** routing, a lint toolchain, DOM test environment, `fake-indexeddb` for Dexie tests, `dexie-react-hooks` for `liveQuery`, font packages. Each is listed for approval.
 
 ---
 
-## 3. Open decisions
+## 3. Decisions (revision 2)
 
-| ID | Decision | Options | Recommendation | Needed by |
+Architecture decisions are recorded in `ARCHITECTURE_DECISION_RECORD.md`. Open items are split into **blocking for Phase 2B** (`PHASE_2A_BASELINE_REPORT.md` §8.1, B-1…B-5) and non-blocking below.
+
+| ID | Decision | Status | Blocking? | Needed by |
 |---|---|---|---|---|
-| **D-01** | Where is v1 hosted / how do you open it? (exact origin or `file://`) | Same origin as v2 · different origin · local file | Tell me the URL or how you open it. If it will differ from v2's origin: plan on the backup-file path. | Before Phase 2 |
-| **D-02** | TypeScript version and lint tool | `~6.0.3` + typescript-eslint · TS 7 with a different linter · TS 7 without type-aware lint | `typescript@~6.0.3`; revisit TS 7 later | Phase 2 |
-| **D-03** | Light theme | None for 2.0 (dark-first) · derived darker accents · Ivory surface with Obsidian/Forest text only | Dark-first for 2.0 with an Ivory "paper" mode using only Obsidian/Forest text, accent tokens re-derived and contrast-tested | Phase 5 |
-| **D-04** | Categorical chart scheme beyond 7 brand colours | Tints of brand hues · patterns · direct labels + top-N | Direct labels, top-N, tints; avoid legends | Phase 5 |
-| **D-05** | Repository layout | v2 in a sibling folder of v1 on a new branch · new repository · move v1 into `legacy/` | Same repo, new branch, v2 in `spendwise-2/`, **v1 untouched** until cutover (moving files could break any URL v1 is served from) | Phase 2 |
-| **D-06** | Currency scope | INR only · INR default + selectable currency · full multi-currency | INR default, ISO currency code stored per transaction, single active currency in 2.0 | Phase 3 |
-| **D-07** | 2.0 scope beyond v1 parity | Income · accounts · recurring · per-category budgets · month navigation · custom categories · edit | Must: edit, month navigation, custom categories, per-category and per-month budgets, backup/restore. Should: recurring detection (insight only). Later: income/accounts/net worth | Phase 3 |
-| **D-08** | Handoff/verification mode | Zip + run instructions + test report each phase · you paste commands and report back · connect repo later | Zip + report; I run build and tests in my sandbox and report results | Phase 2 |
-| **D-09** | Free host | GitHub Pages · Cloudflare Pages · Netlify free tier · other | Decide after reading current terms (not verified here) | Phase 9 |
-| **D-10** | How to map v1's single budget | Default for all months · apply from migration month onward only | Default for all months, shown with a clear "applies to all months" note, editable per month | Phase 4 |
-| **D-11** | Legacy-data retention | Keep v1 keys indefinitely · offer deletion after N days post-verification | v2 never deletes; user-initiated deletion only, after verified backup | Phase 4 |
-| **D-12** | Routing library, lint/format, test-support packages (see §2) | react-router · TanStack Router · none (state-based views) | Decide with the scaffold spike | Phase 2 |
-| **D-13** | Definition of "adaptive workspace" | Viewport-only · viewport + data-lifecycle emphasis · user-configurable only | Viewport + data-lifecycle emphasis with user override and inspectable rules (`PROPOSED_ARCHITECTURE.md` §9) | Phase 5 |
+| D-01 | How v1 is hosted/opened | Open | No (optional migration path only) | Phase 4 |
+| D-02 | TypeScript / linter | Revised by ADR-003 (template: TS 7 + oxlint; fallback TS 6.0 + ESLint); confirmed by spike | Via B-4 | Stage 2B–2D |
+| D-03 | Light theme | **Decided:** dark-first, light later (ADR-010) | — | — |
+| D-04 | Categorical chart scheme | Open | No | Phase 5 |
+| D-05 | Repository layout | **Decided:** `v2/` beside v1 (ADR-001) | — | — |
+| D-06 | Currency scope | **Decided:** INR default, extensible model (ADR-004) | — | — |
+| D-07 | Scope beyond parity | **Income decided in scope** (ADR-007); accounts, transfers, recurring later | — | — |
+| D-08 | Handoff mode | Proposed (ADR-015) | Via B-3 | 2B |
+| D-09 | Free host | Open | No | Phase 9 |
+| D-10 | Budget mapping | Open | No | Phase 4 |
+| D-11 | Legacy retention | Open | No | Phase 4 |
+| D-12 | Extra packages | Replaced by the staged plan | — | — |
+| D-13 | Meaning of "adaptive" | **Decided** with manual overrides (ADR-011) | — | — |
+| D-14 | Income details: seed categories, refunds, recurring salary | Open | No | Phase 3 |
+| D-15 | When the accessible light theme is built (recommended: start of Phase 7) | Open | No | After Phase 6 |
+| D-16 | Do real v1 records exist and need migrating? | Open | No | Phase 4 |
+| D-17 | Router choice; whether `date-fns` is needed | Open | No | Phase 3 / 5 |
+| D-18 | Can the linter enforce the boundary rules? | Open | No | Stage 2D |
 
 ---
 
@@ -108,4 +150,6 @@ Every item here is a claim I did **not** verify and that should be checked befor
 
 ## 5. Blockers
 
-**Hard blockers for starting implementation:** none technical. **Items that must be settled before Phase 2 can start:** D-01, D-02, D-05, D-08 and your approval to install dependencies. **Information I could not obtain:** Git state, local toolchain, hosting origin, and a profile of your real data (see audit §2 and migration Appendix A).
+**Technical blockers: none.** For Phase 2B, the only gates are your approval and the confirmations B-1…B-5 in `PHASE_2A_BASELINE_REPORT.md` §8.1.
+
+**Information still missing (non-blocking):** how v1 is hosted (D-01); whether real records exist (D-16); Node 26 support of every package beyond the five ranges I checked (npm reports it at install time); the contents of the Vite template's config files (captured in Stage 2B, criterion A-13).

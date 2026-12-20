@@ -2,12 +2,21 @@
 
 | | |
 |---|---|
-| **Document status** | Phase 1 (Discovery and Technical Audit) — awaiting approval |
-| **Date** | 2026-12-18 |
-| **Scope of this phase** | Read-only audit and documentation. No implementation, no redesign, no dependency installation. |
-| **Companion documents** | `EXISTING_SYSTEM_AUDIT.md` · `FEATURE_INVENTORY.md` · `TECHNICAL_RISK_REGISTER.md` · `DATA_MIGRATION_STRATEGY.md` · `PROPOSED_ARCHITECTURE.md` · `DEVELOPMENT_ROADMAP.md` |
+| **Document status** | Revision 2 (Phase 2A amendments incorporated) — awaiting approval |
+| **Date** | 2026-12-20 (revision 2; original 2026-12-18) |
+| **Scope** | Phase 1: read-only audit and documentation. Revision 2 (Phase 2A): reconciliation with the approved amendments; documentation only. No implementation, no scaffold, no installs. |
+| **Companion documents** | `EXISTING_SYSTEM_AUDIT.md` · `FEATURE_INVENTORY.md` · `TECHNICAL_RISK_REGISTER.md` · `DATA_MIGRATION_STRATEGY.md` · `PROPOSED_ARCHITECTURE.md` · `DEVELOPMENT_ROADMAP.md` · Phase 2A: `PHASE_2A_BASELINE_REPORT.md` · `ARCHITECTURE_DECISION_RECORD.md` · `DEVELOPMENT_STANDARDS.md` · `DEPENDENCY_INSTALLATION_PLAN.md` · `PHASE_2B_EXECUTION_PLAN.md` |
 
 ---
+
+## Revision 2 change log (Phase 2A)
+
+- Evidence tags extended: **[USER]** (a fact you confirmed; I cannot check your laptop) and **[REC]** (my recommendation).
+- Environment, repository, branch, tag, and baseline commit are now user-confirmed facts (§2).
+- Product direction extended with the approved amendments: income in core scope, INR default with an extensible currency model, dark-first theme, adaptive layout with manual overrides (§3).
+- The TypeScript finding is partly superseded: the official Vite template uses TypeScript 7 with oxlint (see `ARCHITECTURE_DECISION_RECORD.md`, ADR-003).
+- Decision tracking moved to the ADR and the Phase 2A baseline report (§7).
+- Paths updated: v1 is at `personal-finance-tracker/Personal-Expenses-Tracker/`; v2 goes in `v2/`.
 
 ## 1. How to read the evidence tags
 
@@ -20,17 +29,30 @@ Every factual claim in this documentation set carries one of these tags, so veri
 | **[V-REG]** | Verified against the public npm registry on 2026-12-18 (metadata, peer dependencies, engines, and a lockfile-only dependency resolution). |
 | **[ASSUMPTION]** | Reasoned or recalled from general knowledge; not verified here. Must be confirmed before it drives a decision. |
 | **[UNVERIFIED]** | Cannot be known from the supplied material (needs access, information, or a decision from you). |
+| **[USER]** | A fact you told me (Phase 2A onward). I have not accessed your laptop, repository, or terminal and cannot confirm it myself. |
+| **[REC]** | My recommendation, not a fact. |
 
 ## 2. What was and was not inspected
 
-**Inspected [V-CODE]:** the uploaded archive `Personal-Expenses-Tracker.zip` — three source files (`index.html` 671 lines, `script.js` 1,302 lines, `style.css` 831 lines; 45,790 bytes total) plus macOS `__MACOSX` resource-fork metadata files.
+**Inspected by me [V-CODE]:** the uploaded archive `Personal-Expenses-Tracker.zip` — three source files (`index.html` 671 lines, `script.js` 1,302 lines, `style.css` 831 lines; 45,790 bytes total) plus macOS `__MACOSX` metadata files. Reference SHA-256 hashes of these three files are in `PHASE_2A_BASELINE_REPORT.md` §6.4.
 
-**Not available, and therefore not verified:**
+**Confirmed by you in Phase 2A [USER]** (I have not accessed your laptop, repository, or terminal):
 
-- **Git status and current branch.** The archive contains no `.git` directory, so repository state, branch, remotes, and history cannot be read. This was not guessed. Read-only commands for you to run are in `EXISTING_SYSTEM_AUDIT.md` §2.
-- **Your local development environment** (Node, npm, git, OS, editor). My tests ran in a separate cloud sandbox (Linux, Node 22.23.5, npm 10.9.9, git 2.43.0). That says nothing about your machine. A checklist for you is in `EXISTING_SYSTEM_AUDIT.md` §2.
-- **Your actual stored financial data.** It lives in your browser's `localStorage`, which I cannot reach. The archive contains no data records. The schema in this documentation is derived from the code, not from your data. A read-only profiling snippet that prints counts only is provided in `DATA_MIGRATION_STRATEGY.md` Appendix A.
-- **Where v1 is hosted** (local file, localhost, GitHub Pages, etc.). This matters for migration. See `DATA_MIGRATION_STRATEGY.md` §3.
+| Item | Value |
+|---|---|
+| OS / editor | Windows / Visual Studio Code |
+| Node.js / npm / Git | v26.14.0 / v11.21.3 / v2.56.1.windows.2 |
+| Repository | `https://github.com/mninish/spendwise` |
+| Branches | Active `develop`; original `main` |
+| Preservation | Tag `v1-final`; baseline commit `8a4b09b` |
+| v1 location | `personal-finance-tracker/Personal-Expenses-Tracker/` |
+| v1 vs audited copy | All three files match after normalizing line endings |
+
+**Still unconfirmed (open, non-blocking):**
+
+- **Where v1 is hosted or served** (D-01). It matters only for the optional same-origin migration path.
+- **Whether real financial records exist** (D-16), and what they look like. The archive contains no data; the schema is derived from the code. The read-only profiler in `DATA_MIGRATION_STRATEGY.md` Appendix A prints counts only, if records exist.
+- Whether every proposed package supports Node 26 (I checked only some ranges; npm reports the rest at install time).
 
 ## 3. Finalized product direction (preserved as given)
 
@@ -44,6 +66,10 @@ Every factual claim in this documentation set carries one of these tags, so veri
 | Hosting | Zero recurring hosting cost for the initial release |
 | Intelligence | Deterministic, rule-based insights; no mandatory paid AI API |
 | Privacy | Privacy-first: financial data stays on the user's device by default |
+| Scope | Income tracking is part of the core financial workspace (approved amendment 3) |
+| Currency | INR by default, with an extensible currency model; integer minor units |
+| Theme | Dark-first; an accessible light theme is introduced later |
+| Layout | Adaptive, with manual user overrides |
 
 **Design emphasis:** editorial typography, refined data visualization, purposeful whitespace, contextual panels, adaptive layouts, meaningful micro-interactions.
 
@@ -53,7 +79,7 @@ Every factual claim in this documentation set carries one of these tags, so veri
 
 React · TypeScript · Vite · Tailwind CSS · Motion · Recharts · Zustand · IndexedDB with Dexie.js · Zod · React Hook Form · Lucide React · date-fns · Vite PWA · Vitest · Playwright
 
-Compatibility verification results are in `PROPOSED_ARCHITECTURE.md` §2. **One conflict was found** (TypeScript 7 versus `typescript-eslint`), plus several additions I recommend for your approval.
+Packages are introduced **incrementally** (`DEPENDENCY_INSTALLATION_PLAN.md`). Compatibility results are in `PROPOSED_ARCHITECTURE.md` §2. Phase 1 found a conflict between TypeScript 7 and `typescript-eslint`; Phase 2A found that the official Vite template avoids it by using oxlint, so that finding is superseded in part (ADR-003).
 
 ## 4. AUREUS palette and verified accessibility facts
 
@@ -113,19 +139,12 @@ Checked by downloading the `@fontsource` packages to a scratch folder and inspec
 | Do not introduce paid services | ✅ Everything proposed is free/open-source. Free-tier hosting claims are tagged **[ASSUMPTION]** and need confirming at decision time. |
 | Do not commit or push | ✅ No git repository was available, and no commit was made. |
 
-## 7. Decisions already made vs. decisions still open
+## 7. Decisions
 
-**Made (from your brief):** the table in §3, the palette in §4, the three typefaces, and the proposed stack (subject to the compatibility findings).
+Decision status is tracked in `ARCHITECTURE_DECISION_RECORD.md` (including a table of every Phase 1 decision and its current status) and `PHASE_2A_BASELINE_REPORT.md` §8 (blocking versus non-blocking open decisions).
 
-**Open (need your input before or during later phases):** full list with owners and deadlines in `TECHNICAL_RISK_REGISTER.md` §3. The five that gate the next phase:
-
-| ID | Decision | Why it blocks |
-|---|---|---|
-| D-01 | Where is v1 hosted/served today (exact origin, or `file://`)? | Determines whether v2 can read v1 data directly or needs an export/import path. |
-| D-02 | TypeScript: pin to 6.0.x (recommended) or drop `typescript-eslint`? | Toolchain cannot be scaffolded until resolved. |
-| D-05 | Repository layout: v2 beside v1 in the same repo (recommended) or a new repo? | Affects Phase 2 scaffolding and v1 preservation. |
-| D-06 | Currency scope: INR-only for 2.0 or multi-currency? | Changes the money data model. |
-| D-07 | v2 scope beyond v1 parity: income, accounts, recurring, per-category budgets in 2.0 or later? | Changes the data model and roadmap size. |
+**Decided:** v2 lives in `v2/`; INR default with an extensible currency model; dark-first theme; income in the core ledger; adaptive layout with manual overrides; Dexie as source of truth with Zustand for transient UI only; backup-file migration first.
+**Open and non-blocking:** v1 hosting (D-01), real records (D-16), free host (D-09), budget mapping (D-10), legacy retention (D-11), chart palette (D-04), income details (D-14), light-theme timing (D-15), router and `date-fns` (D-17), lint boundary enforcement (D-18).
 
 ## 8. Document map
 
@@ -137,3 +156,8 @@ Checked by downloading the `@fontsource` packages to a scratch folder and inspec
 | `DATA_MIGRATION_STRATEGY.md` | Safe `localStorage` → IndexedDB migration: backup, validation, dedupe, rollback. |
 | `PROPOSED_ARCHITECTURE.md` | Verified stack, folder structure, data model, insight engine, design-system plan. |
 | `DEVELOPMENT_ROADMAP.md` | Phased plan with measurable acceptance criteria. |
+| `PHASE_2A_BASELINE_REPORT.md` | Baseline facts, reconciliation, preservation manifest, `.gitignore`, decisions. |
+| `ARCHITECTURE_DECISION_RECORD.md` | Short log of architecture decisions (ADR-001…015). |
+| `DEVELOPMENT_STANDARDS.md` | Workflow, naming, correctness, security, accessibility, testing rules. |
+| `DEPENDENCY_INSTALLATION_PLAN.md` | Which package is installed in which stage, and how it is verified. |
+| `PHASE_2B_EXECUTION_PLAN.md` | PowerShell steps and acceptance criteria for the scaffold stage. |

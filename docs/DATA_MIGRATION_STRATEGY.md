@@ -1,8 +1,16 @@
 # SpendWise 2.0 — Data Migration Strategy (`localStorage` → IndexedDB)
 
-**Date:** 2026-12-18 · **Status:** Design only. **Nothing in this document has been executed against real data**, and v2 does not yet exist. Evidence tags: `PROJECT_CONTEXT.md` §1.
+**Date:** 2026-12-18 (revision 2: 2026-12-20) · **Status:** Design only. **Nothing in this document has been executed against real data**, and v2 does not yet exist. Evidence tags: `PROJECT_CONTEXT.md` §1.
 
 ---
+
+## Revision 2 change log (Phase 2A)
+
+- **Backup-file import (Path B) is now the primary path**; same-origin `localStorage` read (Path A) is optional (approved amendment 7). D-01 (hosting) is non-blocking.
+- All migrated rows become **expenses** (`kind: 'expense'`); the model now includes income (ADR-007).
+- Currency: every migrated amount is INR (default currency, ADR-004).
+- The real-data rehearsal (M-10, P4-6) applies **only if real v1 records exist** (D-16, unconfirmed).
+- Appendices A–D (the tested console snippets and file format) are unchanged.
 
 ## 1. Principles (non-negotiable)
 
@@ -28,19 +36,19 @@
 
 ---
 
-## 3. The origin problem (decide this first — D-01)
+## 3. The origin problem and the three paths
 
-`localStorage` belongs to an **origin** (scheme + host + port), so v2 can read v1's data directly **only if v2 is served from the same origin** as v1 **[ASSUMPTION — standard browser behaviour]**. Where v1 lives today is **[UNVERIFIED]**. Three delivery paths, in order of preference:
+`localStorage` belongs to an **origin** (scheme + host + port), so v2 can read v1's data directly **only if v2 is served from the same origin** as v1 **[ASSUMPTION — standard browser behaviour]**. How v1 is hosted is **unconfirmed** (D-01), and so is whether real records exist (D-16). The design therefore does not depend on either.
 
-| Path | When it works | Strengths | Weaknesses |
-|---|---|---|---|
-| **A. Same-origin direct read** | v2 is served from the origin where v1's data was created | One click, no files | Fragile: any change of host, port, or protocol silently breaks it. If v1 sits on a shared host (e.g. `user.github.io/…`) it shares storage with sibling apps (SEC-07) |
-| **B. Backup-file import** | Any origin, including `file://` | Works everywhere; the backup file doubles as disaster-recovery | Needs one manual step in v1 (the Appendix B snippet) — **v1 itself is not modified** |
-| **C. CSV import** | Last resort | Needs nothing special | **Lossy**: v1's CSV omits ids and the budget; the export is *all* rows but has no schema version. Used only if A and B are impossible |
+| Path | When it works | Strengths | Weaknesses | Role |
+|---|---|---|---|---|
+| **B. Backup-file import** | Any origin, including `file://` | Works everywhere; the file doubles as disaster recovery | One manual step in v1's browser (the Appendix B snippet) — v1 itself is not modified | **Primary** (approved amendment 7) |
+| **A. Same-origin direct read** | v2 is served from the origin where v1's data was created | One click | Fragile: any change of host, port, or protocol breaks it; shared hosts share storage (SEC-07) | **Optional** |
+| **C. CSV import** | Last resort | Needs nothing special | **Lossy**: no ids, no budget, no schema version | Fallback |
 
-**Recommendation:** implement **A and B**, plus C as a fallback, all feeding the **same pipeline** (§4). Path B is the one that never depends on hosting luck. If you tell me the exact URL/way you open v1 (D-01), I can say whether A is realistic.
+All paths feed the **same pipeline** (§4). `file://` caveat **[ASSUMPTION]**: browsers differ in how they scope `localStorage` for `file://` pages, so data created by opening `index.html` from disk may not be readable from any web origin; Path B is the safe default.
 
-> `file://` caveat **[ASSUMPTION]**: browsers differ in how they scope `localStorage` for `file://` pages, so data created by opening `index.html` from disk may not be readable from any web origin. Treat Path B as the safe default for file-based use.
+If there are no real records, the migration feature is still built and tested with synthetic fixtures, and the rehearsal step is skipped.
 
 ---
 
@@ -57,7 +65,7 @@
 
 | Stage | What happens | Writes to v2 DB? |
 |---|---|---|
-| **M0 Detect** | Look for `expenses`/`budget` in same-origin `localStorage`; or accept a backup file (Path B) / CSV (Path C). Check for an existing completed migration journal. Request persistent storage. | No |
+| **M0 Detect** | Accept a backup file (Path B, primary); optionally detect same-origin `localStorage` (Path A); CSV (Path C) as fallback. Check for an existing completed migration journal. Request persistent storage. | No |
 | **M1 Backup** | Capture the **raw strings verbatim** (not re-serialised). Compute SHA-256. (a) Offer the JSON download (Appendix D format); (b) store the raw copy in `legacyBackups` (`id`, `createdAt`, `origin`, `rawExpenses`, `rawBudget`, `sha256`, `bytes`). Proceed only after (b) succeeds; the user must acknowledge (a). | **Yes** — backup row only |
 | **M2 Validate** | Parse; run the lenient legacy schema row by row (§5). Produce `valid`, `repairable`, `quarantined`. A parse failure of the whole value → whole-source quarantine; stop and show the raw backup so nothing is lost. | No |
 | **M3 Transform** | Pure functions: legacy row → v2 transaction (§6). Compute fingerprints and occurrence indices (§7). Map categories. Map budget. | No |
@@ -104,7 +112,8 @@ Descriptions containing HTML such as `<img …>` are stored as **plain text**; R
 | `id` | `legacy.id` | Kept for traceability; **not** used as the key |
 | `description` | `description` | `trim()`; text unchanged |
 | `amount` (float) | `amountMinor` (integer paise) | See §6.3 |
-| *(none)* | `currency` | `INR` (D-06) |
+| *(none)* | `kind` | `'expense'` — v1 has no income (ADR-007) |
+| *(none)* | `currency` | `INR` — default currency (ADR-004); every migrated amount is INR minor units |
 | `category` | `categoryId` + `legacy.category` | System category id via map (§6.4) |
 | `date` | `date` (`YYYY-MM-DD` string) + `monthKey` (`YYYY-MM`) | **Stored as a calendar string, never as a `Date`/timestamp** — avoids all timezone drift (DATE-01…04) |
 | *(none)* | `createdAt`, `updatedAt` | Migration timestamp (original creation time is **not** recoverable; v1 stored none, except that `id` is a `Date.now()` value; see below) |
@@ -278,7 +287,7 @@ No telemetry. All processing is local.
 | M-7 | Timezone independence | Results identical under at least three `TZ` values |
 | M-8 | Corrupt input safe | No unhandled exception on any malformed fixture; raw backup retained |
 | M-9 | Performance | 10,000-row dry-run + commit completes within **5 s** on a mid-range laptop **[proposed threshold; to be measured]** |
-| M-10 | Real-data rehearsal | You run the profiler (Appendix A) and a dry-run on your real data; exceptions reviewed by you before first commit |
+| M-10 | Real-data rehearsal — **only if real v1 records exist (D-16)** | You run the profiler (Appendix A) and a dry-run on your real data; exceptions reviewed by you before first commit |
 
 ---
 
@@ -408,4 +417,10 @@ v2's own export (a later phase) will use a **different** `format` value (`spendw
 
 ## 19. Open decisions for this workstream
 
-D-01 (origin / hosting), D-06 (currency), D-10 (budget mapping), D-11 (legacy retention). See `TECHNICAL_RISK_REGISTER.md` §3.
+| ID | Decision | Status |
+|---|---|---|
+| D-01 | How v1 is hosted/opened (matters only for Path A) | Open, non-blocking |
+| D-16 | Do real v1 records exist? | Open, non-blocking |
+| D-06 | Currency | **Decided:** INR default, extensible (ADR-004) |
+| D-10 | Budget mapping (default for all months vs from migration month) | Open, Phase 4 |
+| D-11 | Legacy-data retention | Open, Phase 4 |
