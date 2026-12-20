@@ -1,0 +1,30 @@
+/*
+  AUREUS design tokens (initial set).
+  Raw palette first, then semantic roles. Components use the semantic roles
+  only, so a light theme can later override the roles without touching them.
+*/
+@theme {
+  /* Palette */
+  --color-obsidian: #101a16;
+  --color-forest: #193b2d;
+  --color-champagne: #c4b18b;
+  --color-ivory: #f3f0e7;
+  --color-sage: #829589;
+  --color-emerald: #4cbf91;
+  --color-terracotta: #d47d70;
+
+  /* Semantic roles (dark-first) */
+  --color-surface: var(--color-obsidian);
+  --color-raised: var(--color-forest);
+  --color-ink: var(--color-ivory);
+  --color-ink-muted: var(--color-sage);
+  --color-accent: var(--color-champagne);
+  --color-positive: var(--color-emerald);
+  --color-negative: var(--color-terracotta);
+  --color-line: color-mix(in srgb, var(--color-ivory) 14%, transparent);
+
+  /* Typography (web fonts are not loaded yet; fallbacks apply) */
+  --font-display: 'Instrument Serif', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Manrope', ui-sans-serif, system-ui, 'Segoe UI', sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, 'Cascadia Code', Consolas, monospace;
+}

@@ -1,32 +1,19 @@
-# React + TypeScript + Vite
+# AUREUS · SpendWise 2.0
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+An intelligent, private personal finance workspace. This folder (`v2/`) is the new application. The original v1 lives untouched in `personal-finance-tracker/`.
 
-Currently, two official plugins are available:
+## Commands
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Run these from this folder. On Windows PowerShell, use `npm.cmd` in place of `npm`.
 
-## React Compiler
+| Command                | Purpose                                 |
+| ---------------------- | --------------------------------------- |
+| `npm run dev`          | Start the development server            |
+| `npm run build`        | Type-check and build for production     |
+| `npm run lint`         | Lint with Oxlint                        |
+| `npm run format`       | Format with Prettier                    |
+| `npm run format:check` | Check formatting without changing files |
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Documentation
 
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
-```
-
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+Architecture, standards and decisions are in `../docs/`. Start with `ARCHITECTURE_DECISION_RECORD.md`, `APPLICATION_ARCHITECTURE.md` and `DEVELOPMENT_STANDARDS.md`.
