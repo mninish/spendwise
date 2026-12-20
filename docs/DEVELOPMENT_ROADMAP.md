@@ -16,6 +16,15 @@ Sizes are **relative** (S < M < L), not time estimates. Thresholds marked *(prop
 
 ---
 
+## Revision 3 note (Phase 2C)
+
+- Stages 2A and 2B are complete and merged. Stage 2C is complete on branch `feat/v2-architecture-2c`; results are in `PHASE_2C_COMPLETION_REPORT.md`. Nothing is pushed or merged yet.
+- Stage 2C acceptance: Tailwind v4 plugin, Prettier, `@/` alias, explicit `strict`, `.npmrc save-exact` and demo-content removal are done and verified. The template facts the 2C row asked to record are in ADR-003 (note) and `CONFIGURATION_REFERENCE.md`.
+- One 2C criterion reads "alias works in build and lint". It works in the build and in TypeScript; Oxlint does not resolve aliases and does not need to, because it does not follow imports.
+- Still open for Stage 2D: D-18 (can the linter enforce the boundary rules), the axe scan, and Vitest/Playwright.
+
+---
+
 ## 1. How the work is run
 
 | Rule | Detail |
@@ -32,9 +41,9 @@ Sizes are **relative** (S < M < L), not time estimates. Thresholds marked *(prop
 ```
 Phase 1  Discovery and technical audit ──────────────── ✅ done (revised in 2A)
 Phase 2  Foundations and toolchain ───────────────────── S
-   2A Baseline & architecture finalization ✅ (this report set)
-   2B React + TypeScript + Vite scaffold
-   2C Architecture & dependency configuration
+   2A Baseline & architecture finalization ✅ done
+   2B React + TypeScript + Vite scaffold ✅ done (merged, PR #1)
+   2C Architecture & dependency configuration ✅ done (awaiting your sign-off)
    2D Testing & code-quality infrastructure
    2E Foundation verification
 Phase 3  Financial domain engine ─────────────────────── M
@@ -158,10 +167,11 @@ PWA (offline, update prompt), performance measurement, accessibility manual pass
 
 | # | Action | When |
 |---|---|---|
-| U-1 | Approve Phase 2A and answer B-1…B-5 | Now |
-| U-2 | Add `.gitignore` (and optional `.gitattributes`); run the manifest commands; report the result | Before 2B |
+| U-1 | Approve Phase 2A and answer B-1…B-5 | Done |
+| U-2 | Add `.gitignore` (and optional `.gitattributes`); run the manifest commands; report the result | Done |
 | U-3 | *(Optional)* Tell me how v1 is hosted/opened and whether real records exist (D-01, D-16) | Any time before Phase 4 |
 | U-4 | *(Only if real records exist)* Run the profiler and raw-backup snippets (Migration Appendix A/B); keep the backup **outside** the repository | Before Phase 4 |
+| U-5 | Review `PHASE_2C_COMPLETION_REPORT.md`; decide on pushing the branch and merging; approve Stage 2D | Now |
 
 ## 6. Critical path and cuts
 
@@ -183,4 +193,4 @@ PWA (offline, update prompt), performance measurement, accessibility manual pass
 
 ## 8. Recommended next step
 
-**Approve Phase 2A, then proceed to Stage 2B** (`PHASE_2B_EXECUTION_PLAN.md`). 2B creates only a new `v2/` folder from the official template, changes nothing in v1, and can be undone by deleting `v2/`.
+**Review the Phase 2C report, decide what to do with the branch (push, pull request, merge), and approve Stage 2D** (testing and code-quality infrastructure: Vitest, Testing Library, Playwright with axe, and the answer to D-18). Stage 2C changed nothing in v1 and can be undone commit by commit.
