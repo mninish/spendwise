@@ -1,0 +1,37 @@
+# --- dependencies and build output ---
+node_modules/
+dist/
+dist-ssr/
+coverage/
+.vite/
+*.tsbuildinfo
+
+# --- test output ---
+playwright-report/
+test-results/
+blob-report/
+playwright/.cache/
+
+# --- environment and secrets ---
+.env
+.env.*
+!.env.example
+
+# --- logs ---
+*.log
+npm-debug.log*
+
+# --- OS and editor noise ---
+.DS_Store
+Thumbs.db
+Desktop.ini
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+
+# --- PERSONAL FINANCIAL DATA: never commit ---
+spendwise-v1-backup-*.json
+spendwise-2-export-*.json
+*.spendwise-backup.json
+private/

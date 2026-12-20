@@ -1,8 +1,17 @@
 # SpendWise 2.0 — Proposed Architecture
 
-**Date:** 2026-12-18 · **Status:** Proposal for approval. No code written, no dependency installed. Evidence tags: `PROJECT_CONTEXT.md` §1. Items marked **proposed** are my recommendations, not facts about your environment.
+**Date:** 2026-12-18 (revision 2: 2026-12-20) · **Status:** Proposal for approval. No code written, no dependency installed. Evidence tags: `PROJECT_CONTEXT.md` §1. Items marked **proposed** are my recommendations, not facts about your environment.
 
 ---
+
+## Revision 2 change log (Phase 2A)
+
+- Principle 8 added: proportionate to a student-led project.
+- §2: packages are installed **incrementally**; TypeScript recommendation superseded (the Vite template uses TypeScript 7 + oxlint); `date-fns` deferred; ESLint is fallback only.
+- §3–§4: layers and folder structure simplified; `v2/` replaces `spendwise-2/`.
+- §5: data model gains **income** (`kind`), category kinds, currency registry, and layout settings.
+- §6: currency registry added. §7: starter insight rule set plus income rules. §9: manual layout override. §10: light theme later.
+- §13: testing made proportionate (no coverage gate). §16: replaced by `ARCHITECTURE_DECISION_RECORD.md`.
 
 ## 1. Architectural principles
 
@@ -13,6 +22,7 @@
 5. **Explainable intelligence.** Every insight shows its evidence and arithmetic; no black box.
 6. **Accessible and editorial by construction.** Tokens, typography, and charts are built with contrast, keyboard, and reduced-motion rules from day one.
 7. **Static output.** The build is a folder of static files that any free host can serve (zero recurring cost), and it works offline.
+8. **Proportionate.** Practical for a student-led project: few abstractions, tests where mistakes are expensive, dependencies added only when a stage needs them (ADR-002, ADR-013).
 
 ---
 
@@ -20,12 +30,14 @@
 
 All versions are the registry's `latest` on 2026-12-18 **[V-REG]**. A **lockfile-only dependency resolution** (nothing installed) was run twice in a scratch folder: (a) your stack, (b) your stack plus the recommended additions with `typescript@~6.0.3`. Both resolved with **no peer conflicts**. A third run with `typescript@7.1.2` plus `typescript-eslint` **failed** (`ERESOLVE`).
 
+> **Revision 2:** nothing here is installed up front. Each package arrives in the stage that first needs it (`DEPENDENCY_INSTALLATION_PLAN.md`). The versions below are the Phase 1 registry observations of 2026-12-18 and must be re-checked at install time.
+
 ### 2.1 Your proposed stack
 
 | Package | Version | Verified constraints | Verdict |
 |---|---|---|---|
 | `react`, `react-dom` | 19.3.1 | — | ✅ |
-| `typescript` | `latest` = 7.1.2; 6.0.3 is the newest 6.x | `typescript-eslint@8.76.0` accepts only `>=4.8.4 <6.1.0` | ⚠️ **Pin `~6.0.3` (D-02)** |
+| `typescript` | `latest` = 7.1.2; 6.0.3 is the newest 6.x; the Vite template uses `~7.0.2` | `typescript-eslint@8.76.0` accepts only `>=4.8.4 <6.1.0` | ✅ **Follow the Vite template (TS ~7.0.2 + oxlint), ADR-003; fallback `~6.0.3` + ESLint** |
 | `vite` | 8.4.4 | Node `^20.19 \|\| >=22.12` | ✅ |
 | `@vitejs/plugin-react` | 6.3.1 | peer `vite ^8` | ✅ (tightly coupled to Vite 8) |
 | `tailwindcss` + `@tailwindcss/vite` | 4.3.5 | plugin peer `vite ^5.2 … ^8` | ✅ (CSS-first config via `@theme`) |
@@ -37,12 +49,12 @@ All versions are the registry's `latest` on 2026-12-18 **[V-REG]**. A **lockfile
 | `react-hook-form` | 7.93.0 | — | ✅ |
 | `@hookform/resolvers` | 7.0.22 | peers `react-hook-form ^7.55`, `zod ^3.25 \|\| ^4` | ✅ |
 | `lucide-react` | 1.94.0 | peer `react ^16.5 … ^19` | ✅ |
-| `date-fns` | 4.4.0 | — | ✅ (used only for formatting/navigation helpers; see §6) |
+| `date-fns` | 4.4.0 | — | ✅ **Deferred** — install only if `Intl` plus our own helpers prove insufficient (D-17) |
 | `vite-plugin-pwa` | 2.0.0 | peer `vite … ^8`; `workbox-build` / `workbox-window` 7.4.1; Node `>=20.19` | ✅ |
 | `vitest` | 5.1.2 | **Node `^22.12 \|\| ^24 \|\| >=26`**; peer `vite ^6.4 \|\| ^7 \|\| ^8` | ✅ (raises the Node floor to 22.12) |
 | `@playwright/test` | 1.66.0 | Node `>=20` | ✅ |
 
-### 2.2 Additions I recommend (each needs your approval — D-12)
+### 2.2 Additions I recommend (staged per `DEPENDENCY_INSTALLATION_PLAN.md`; each stage needs your approval)
 
 | Package | Version | Why | Notes |
 |---|---|---|---|
@@ -50,9 +62,9 @@ All versions are the registry's `latest` on 2026-12-18 **[V-REG]**. A **lockfile
 | `fake-indexeddb` | 6.2.9 | Test Dexie and the migration in Vitest without a browser | |
 | `jsdom` (or `happy-dom` 21.0.4) | 31.3.0 | DOM environment for component tests | |
 | `@testing-library/react`, `/dom`, `/user-event`, `/jest-dom` | 16.3.3 / — / 14.6.15 / 8.0.0 | Component tests | jest-dom 8 peer `vitest >=5 <6` ✅ |
-| `@vitest/coverage-v8` | 5.1.2 | Coverage gates on the domain core | must match Vitest exactly |
+| `@vitest/coverage-v8` | 5.1.2 | *(Revision 2: not planned — no numeric coverage gate, ADR-013)* | must match Vitest exactly |
 | `@axe-core/playwright` | 4.14.1 | Accessibility gate in every E2E run | |
-| `eslint` + `typescript-eslint` | 10.17.0 / 8.76.0 | Lint incl. boundary and a11y-adjacent rules | only with TS `<6.1` |
+| `eslint` + `typescript-eslint` | 10.17.0 / 8.76.0 | **Fallback only** (ADR-003): the Vite template uses oxlint | needs TS `<6.1` |
 | `prettier` | 3.10.3 | Formatting | |
 | Router: `react-router` **or** `@tanstack/react-router` | 8.5.5 / 1.171.0 | Real routes replace v1's anchor links | `react-router@8` needs Node **≥ 22.22.0** and React ≥ 19.2.7; TanStack lists no Node floor. Hash routing is simplest on static hosts (§15) |
 | `@fontsource/instrument-serif`, `@fontsource-variable/manrope`, `@fontsource/ibm-plex-mono` | 5.3.1 / 5.3.2 / 5.3.2 | **Self-hosted** fonts (no Google Fonts request) | OFL-1.1 licensed **[V-REG]**; ₹ requires latin-ext subsets (below) |
@@ -79,84 +91,27 @@ All versions are the registry's `latest` on 2026-12-18 **[V-REG]**. A **lockfile
 
 ---
 
-## 3. Layers and dependency rules
+## 3. Layers and module boundaries
 
 ```
-        ┌──────────────────────────────────────────────┐
-        │  app/            shell, providers, routes     │
-        └───────────────┬──────────────────────────────┘
-                        │ imports
-        ┌───────────────▼──────────────────────────────┐
-        │  features/       expenses · budgets · …       │   React + hooks
-        └──────┬────────────────┬──────────────────────┘
-               │                │
-   ┌───────────▼──────┐  ┌──────▼───────────────────┐
-   │ design-system/   │  │ data/  Dexie · repos ·   │   I/O boundary
-   │ (aureus)         │  │ migration · backup       │
-   └──────────────────┘  └──────┬───────────────────┘
-                                │ imports
-                        ┌───────▼──────────────────┐
-                        │ domain/  PURE TypeScript  │   no React, no Dexie,
-                        │ money · time · budgets ·  │   no Date.now()
-                        │ analytics · insights      │
-                        └──────────────────────────┘
+ app/ ──► features/ ──► data/ ──► domain/      (domain = pure TypeScript)
+   │          │
+   └──────────┴──────► ui/                      (AUREUS tokens, primitives, charts)
 ```
 
-**Enforced rules** (ESLint `no-restricted-imports`, **proposed**):
+Three rules (ADR-014), enforced by lint if the tool allows it (D-18), otherwise by review or a small script test:
 
-- `domain/**` imports **nothing** from `data`, `features`, `design-system`, `app`, React, or Dexie.
-- `data/**` may import `domain` only.
-- `features/**` may import `domain`, `data` (through repository hooks), `design-system`, and `state`; **never another feature's internals** (only its public `index.ts`).
-- `design-system/**` imports nothing from `features`, `data`, or `domain` (it is presentation only).
-- No `dangerouslySetInnerHTML` anywhere (SEC-01).
-- No `new Date(string)` and no `Date.now()` outside `lib/clock.ts` (DATE-01…04).
+1. `domain/` imports nothing from the app: no React, no Dexie, no `Date.now()`, no `new Date(<string>)` (time is injected).
+2. `data/` imports only `domain/`.
+3. `features/` and `ui/` import each other only through a folder's `index.ts`.
+
+Also enforced: no `dangerouslySetInnerHTML` (SEC-01). No other architectural ceremony.
 
 ---
 
-## 4. Recommended folder structure
+## 4. Folder structure
 
-```
-spendwise-2/                       (D-05: sibling of v1; v1 left untouched)
-├── index.html
-├── package.json            package-lock.json (committed, exact pins)
-├── vite.config.ts   tsconfig.json   eslint.config.js   playwright.config.ts
-├── public/                        icons (maskable), manifest assets, robots
-├── docs/                          these documents + ADRs
-├── e2e/                           Playwright specs (journeys, a11y, tz, offline, migration)
-└── src/
-    ├── main.tsx
-    ├── app/                       App.tsx, providers, router, shell/ (adaptive layout), error boundary
-    ├── design-system/             "AUREUS"
-    │   ├── tokens/                aureus.css (@theme variables), motion.ts, breakpoints
-    │   ├── typography/            fonts.css (self-hosted), <Display/>, <Figure/> (mono tabular amounts)
-    │   ├── primitives/            Button, Field, Select, Sheet, Popover, Toast, Tabs, Table, Meter, Dialog
-    │   ├── charts/                Bars, Sparkline, Trend, ChartTable (text alternative)
-    │   └── motion/                transitions, presence helpers (reduced-motion aware)
-    ├── domain/                    PURE
-    │   ├── money/                 Money type, parse/format, rounding, allocation
-    │   ├── time/                  CalendarDate, periods (month/week/range), clock interface
-    │   ├── ledger/                Transaction, Category types; Zod schemas
-    │   ├── budgets/               status, pace, projection
-    │   ├── analytics/             aggregates (by month/category/day), trends, medians
-    │   └── insights/              engine.ts, rule contract, rules/*.ts, catalogue (copy keys)
-    ├── data/
-    │   ├── db.ts                  Dexie schema + versions
-    │   ├── repositories/          transactions, categories, budgets, settings
-    │   ├── migration/legacy-v1/   detect, backup, validate, transform, fingerprint, commit, verify, rollback
-    │   ├── backup/                v2 export/import (versioned, checksummed)
-    │   └── storage/               persistence request, quota estimate, locks
-    ├── state/                     Zustand: ui, filters, preferences (UI state only)
-    ├── features/
-    │   ├── ledger/                list, add/edit form, undo, search
-    │   ├── overview/              month header, budget meter, headline figures
-    │   ├── analytics/             category/weekly/trend views
-    │   ├── budgets/
-    │   ├── insights/              insight list, evidence panel
-    │   ├── settings/              data, backup, appearance, about/privacy
-    │   └── onboarding-migration/  M0–M7 wizard
-    ├── lib/                       clock.ts, ids.ts, result.ts, a11y helpers, csv.ts
-    └── test/                      fixtures (synthetic), factories, setup, tz helpers
-```
+The final structure is in `PHASE_2A_BASELINE_REPORT.md` §5. Summary: v2 lives in **`v2/`** next to the untouched v1 (`personal-finance-tracker/`). Inside `v2/src/`: `app/` (shell, routes), `domain/` (pure logic), `data/` (Dexie, repositories, migration, backup), `features/` (ledger, overview, budgets, insights, settings, migration), `ui/` (AUREUS), `state/` (Zustand, transient UI only), `lib/` (clock, ids, csv), `test/` (synthetic fixtures). Folders are created only when their first file exists.
 
 ---
 
@@ -165,8 +120,8 @@ spendwise-2/                       (D-05: sibling of v1; v1 left untouched)
 ```ts
 // proposed
 db.version(1).stores({
-  transactions:  'id, date, monthKey, categoryId, [monthKey+categoryId], &sourceHash, migrationId, deletedAt',
-  categories:    'id, order, archivedAt',
+  transactions:  'id, date, monthKey, kind, categoryId, [monthKey+kind], [monthKey+categoryId], &sourceHash, migrationId, deletedAt',
+  categories:    'id, kind, order, archivedAt',
   budgets:       'id, [scope+monthKey+categoryId]',     // sentinel strings, see note
   settings:      'key',
   migrations:    'id, status, startedAt',
@@ -176,13 +131,17 @@ db.version(1).stores({
 
 | Table | Key fields |
 |---|---|
-| `transactions` | `id` (UUID/ULID) · `kind: 'expense'` (extensible to `'income'`, D-07) · `amountMinor` (safe integer) · `currency` · `date` (`YYYY-MM-DD`) · `monthKey` (`YYYY-MM`) · `categoryId` · `description` · `note?` · `createdAt`/`updatedAt` · `deletedAt?` (soft delete → undo) · `source` (`manual` \| `legacy-v1` \| `import`) · `legacy?` · `sourceHash?` · `migrationId?` · `reviewFlags?` |
-| `categories` | `id` (stable, e.g. `cat_food`) · `name` · `system: boolean` · `colorToken` · `icon` · `order` · `archivedAt?` |
-| `budgets` | `id` · `scope: 'overall' \| 'category'` · `categoryId` · `monthKey` · `amountMinor`. **Use sentinel strings (`'*'`) for "all months / overall", not `null`:** `null`, `undefined`, and booleans are not valid IndexedDB key values, so records with them would silently drop out of indexes **[ASSUMPTION — confirm in a `fake-indexeddb` test]** |
-| `settings` | `locale`, `currency`, `weekStart`, `theme`, `density`, `dismissedInsights`, `lastBackupAt`, `defaultMonthlyBudgetMinor`, `schemaVersion` |
+| `transactions` | `id` (UUID/ULID) · **`kind: 'expense' \| 'income'`** · `amountMinor` (positive safe integer) · `currency` (ISO code, default `INR`) · `date` (`YYYY-MM-DD`) · `monthKey` (`YYYY-MM`) · `categoryId` · `description` · `note?` · `createdAt`/`updatedAt` · `deletedAt?` (soft delete → undo) · `source` (`manual` \| `legacy-v1` \| `import`) · `legacy?` · `sourceHash?` · `migrationId?` · `reviewFlags?` |
+| `categories` | `id` (stable, e.g. `cat_food`, `cat_salary`) · `kind: 'expense' \| 'income'` · `name` · `system: boolean` · `colorToken` · `icon` · `order` · `archivedAt?` |
+| `budgets` | `id` · `scope: 'overall' \| 'category'` · `categoryId` · `monthKey` · `amountMinor`. Expense-only. **Use sentinel strings (`'*'`) for "all months / overall", not `null`:** `null`, `undefined`, and booleans are not valid IndexedDB key values, so records with them would silently drop out of indexes **[ASSUMPTION — confirm in a `fake-indexeddb` test]** |
+| `settings` | `activeCurrency`, `locale`, `weekStart`, `theme`, `density`, **`layoutMode` (`auto` \| `compact` \| `comfortable` \| `wide`)**, `dismissedInsights`, `lastBackupAt`, `defaultMonthlyBudgetMinor`, `schemaVersion` |
 | `migrations`, `legacyBackups` | see `DATA_MIGRATION_STRATEGY.md` §8–9 |
 
-**Rules:** schema changes only through new Dexie versions with tested upgrade functions (R-24); writes validated by Zod at the repository boundary; reads trusted in production and validated in development; soft-deleted rows excluded by repository queries.
+**Currency registry** (static code in `domain/`, not a table): maps an ISO code to its minor-unit exponent (INR 2; the model allows 0 or 3) and display defaults. Version 2.0 shows one active currency and does not convert.
+
+**Core figures (ADR-007):** `income` = sum of income in the period; `spent` = sum of expenses; `net` = income − spent; `savingsRate` = net ÷ income, defined only when income > 0; `budgetRemaining` = budget − spent (expenses only).
+
+**Rules:** schema changes only through new Dexie versions with tested upgrade functions (R-24); writes validated by Zod at the repository boundary; reads trusted in production; soft-deleted rows excluded by repository queries.
 
 ---
 
@@ -190,7 +149,7 @@ db.version(1).stores({
 
 **Money** (fixes CALC-09, R-11)
 
-- `Money = { minor: number /* safe integer */, currency: 'INR' }`. No floating-point arithmetic on amounts anywhere.
+- `Money = { minor: number /* safe integer */, currency: CurrencyCode }` (default `INR`; a small registry gives each code's minor-unit exponent). Amounts are positive; `kind` carries income versus expense. No floating-point arithmetic on amounts anywhere.
 - Parse from the form as a **decimal string** (never `Number()` on user text); reject more than 2 decimal places on entry; configurable maximum.
 - Display through `Intl.NumberFormat(locale, { style: 'currency', currency })`; negatives follow locale rules (fixes the `₹-400` format, CALC-02).
 - Allocation/rounding helpers are explicit and tested.
@@ -201,7 +160,7 @@ db.version(1).stores({
 - **Never** `new Date('YYYY-MM-DD')`. Date arithmetic is done on integers (days-from-civil), or via UTC-only helpers, so results cannot depend on the viewer's timezone.
 - `Clock = { now(): number; timeZone: string }` is injected; "today" is derived with `Intl.DateTimeFormat` in the user's timezone. Tests pin the clock.
 - Periods (`thisMonth`, `last7Days` (inclusive), `calendarWeek(weekStart)`, `custom`) live in **one** module and are unit-tested around midnight, month-ends, leap days, and DST-bearing zones.
-- `date-fns` is used for display formatting only, after conversion at the edge; whether its `parseISO` treats date-only strings as local is an **[ASSUMPTION — AS-7]** that the domain avoids depending on.
+- `date-fns` is optional and deferred (D-17); if used, it is for display formatting only, after conversion at the edge; whether its `parseISO` treats date-only strings as local is an **[ASSUMPTION — AS-7]** that the domain avoids depending on.
 - Tests run under at least `UTC`, `Asia/Kolkata`, and `America/Los_Angeles` (the exact failing pairs reproduced in the audit).
 
 ---
@@ -227,7 +186,7 @@ interface InsightRule { id: string; evaluate(ctx: InsightContext): Insight[] }  
 
 **Behaviour:** the engine runs every rule, drops dismissed items, ranks by severity then impact, caps the list, and returns structured data. UI turns `headlineKey + params` into text. No network, no randomness, no model.
 
-**Initial rule set (proposed thresholds are defaults, configurable, to be ratified in Phase 7):**
+**Rule catalogue (proposed thresholds are defaults, configurable, to be ratified in Phase 7).** *Revision 2:* only the **starter set** listed after the table ships first (ADR-009); the other rules are added only if a real need appears.
 
 | Rule | Logic | Parity / New |
 |---|---|---|
@@ -243,6 +202,8 @@ interface InsightRule { id: string; evaluate(ctx: InsightContext): Insight[] }  
 | `backup-stale` | Last full backup older than 30 days (critical for local-first, R-03) | New |
 | `data-quality` | Rows carrying migration `reviewFlags` | New (migration) |
 | `logging-gap` | No entries for ≥ 3 days (off by default) | New |
+
+**Starter set (revision 2):** `budget-status`, `budget-pace`, `top-category`, `average-daily`, `backup-stale`, `uncategorised-backlog`, plus two income rules: `net-position` (income, spent, net, and savings rate; fires only when income > 0) and `income-gap` (expenses recorded this month but no income; informational, off by default). **Deferred:** `category-spike`, `large-transaction`, `possible-duplicate`, `recurring-candidate`, `data-quality`, `logging-gap`.
 
 **Quality bar:** each rule has golden-fixture tests (including "should **not** fire" cases), and every user-visible number is reproducible from its `evidence` list.
 
@@ -261,7 +222,7 @@ interface InsightRule { id: string; evaluate(ctx: InsightContext): Insight[] }  
 
 ## 9. Adaptive workspace — proposed definition
 
-"Adaptive" is not yet precisely defined in the brief, so this is a **proposal (D-13)** that keeps it explainable and testable.
+"Adaptive" was not precisely defined in the brief, so this section defines it (decision recorded in ADR-011; the specifics below remain proposals). Every automatic behavior has a **manual override**.
 
 **Axis 1 — Viewport / input (layout):**
 
@@ -284,7 +245,7 @@ Implemented with CSS container queries where possible, so panes adapt to *their*
 | Last 3 days of month / first 3 days | Month-end review / previous-month recap |
 | Backup stale | Non-intrusive backup prompt |
 
-**Axis 3 — User control:** density (comfortable/compact), week start, pinned views, dismissed insights. Automatic adaptation never hides a feature; it only changes emphasis and order, and the rule that caused it is inspectable.
+**Axis 3 — User control:** a **Layout setting — Auto (default), Compact, Comfortable, Wide** — that overrides the width-based mode; density (comfortable/compact); week start; pinned views; dismissed insights. Automatic adaptation never hides a feature; it only changes emphasis and order, and the rule that caused it is inspectable.
 
 **Contextual panel:** selecting a transaction, category, day, or insight shows its evidence, a small history, related transactions, and available actions (edit, recategorise, dismiss, create budget). It replaces v1's repeated summary cards (A "repetitive cards" anti-goal from the brief).
 
@@ -307,7 +268,7 @@ Raw palette (from the brief) → **semantic roles**; components use only roles.
 | `negative` | Terracotta `#D47D70` | 5.90 on Obsidian ✅; **4.09 on Forest ❌ (large text only)** |
 | `watch` | Champagne (no amber is in the palette) | as above |
 | Filled controls | Obsidian text on Champagne/Emerald/Terracotta | 8.47 / 7.76 / 5.90 |
-| Light "paper" mode (D-03) | Ivory surface with **only Obsidian/Forest text**; accents re-derived darker and contrast-tested | Champagne 1.84, Sage 2.79, Emerald 2.01, Terracotta 2.65 on Ivory — **all fail** |
+| Light "paper" mode (later; ADR-010, D-15) | Ivory surface with **only Obsidian/Forest text**; accents re-derived darker and contrast-tested | Champagne 1.84, Sage 2.79, Emerald 2.01, Terracotta 2.65 on Ivory — **all fail** |
 
 All figures **[V-TEST]** (computed from the hex values). CI will check every declared text/surface token pair.
 
@@ -360,19 +321,21 @@ Allowed: row enter/exit in the ledger, undo-toast, panel open/close, number chan
 
 ---
 
-## 13. Testing strategy
+## 13. Testing strategy (proportionate — ADR-013)
 
-| Layer | Tooling | Gate (proposed) |
+| Layer | Tooling | Required |
 |---|---|---|
-| Domain (money, time, budgets, analytics, insights) | Vitest (+ `fast-check`) | ≥ 95 % line and branch coverage; all fixtures pass under 3 timezones |
-| Data / migration | Vitest + `fake-indexeddb` | Migration criteria M-1…M-9 |
-| Components | Vitest + Testing Library | Critical components covered; no a11y regressions |
-| End-to-end | Playwright (Chromium, Firefox, WebKit) | User journeys, offline, timezone (`timezoneId`), clock (`page.clock`), migration |
-| Accessibility | `@axe-core/playwright` | **0** serious/critical violations on every route; manual screen-reader pass before release |
+| Money, dates, currency, budgets, income/net | Vitest | Thorough table-driven tests; all run under `UTC`, `Asia/Kolkata`, `America/Los_Angeles` |
+| Insights | Vitest | Per rule: one fires-test, one does-not-fire test; deterministic output |
+| Validation and migration | Vitest + `fake-indexeddb` | Fixture cases and Migration criteria M-1…M-9 |
+| Security-relevant code | Vitest | Hostile text (`<img onerror>`, `=cmd`, huge input) stays inert |
+| Components | Vitest + Testing Library | Only where behavior is non-trivial (forms, undo) |
+| Journeys | Playwright (Chromium first) | Add, edit, delete+undo, income, set budget, export, import/migrate, offline (Phase 8) |
+| Accessibility | `@axe-core/playwright` | 0 serious/critical on each main screen; keyboard-only journey once |
 | Contrast / tokens | Script over token pairs | All text pairs ≥ 4.5:1 |
 | Privacy | Playwright request log | 0 third-party requests |
 
-Playwright's `timezoneId` and `page.clock` were exercised in this audit to reproduce v1's timezone bugs **[V-TEST]**, so the approach is proven in this environment.
+**Not required:** numeric coverage targets, snapshot tests of every component, Firefox/WebKit before Phase 8. Playwright's `timezoneId` and `page.clock` were used in Phase 1 to reproduce v1's timezone bugs **[V-P1]**.
 
 ---
 
@@ -396,17 +359,6 @@ Playwright's `timezoneId` and `page.clock` were exercised in this audit to repro
 
 ---
 
-## 16. Architecture decisions (summary ADR list)
+## 16. Architecture decisions
 
-| ADR | Decision | Reason |
-|---|---|---|
-| 001 | Pure `domain` layer with injected clock | Testability; eliminates timezone defects |
-| 002 | Integer minor units for money | Exactness; reconciliation |
-| 003 | Dates stored as calendar strings | Timezone independence |
-| 004 | Dexie as sole data source; Zustand for UI only | One source of truth; cross-tab updates |
-| 005 | Deterministic, explainable rule engine | Brief requires no paid AI; trust |
-| 006 | Migration is read-only on legacy data, journaled, atomic, idempotent | Safety |
-| 007 | TypeScript pinned `~6.0.3` until tooling supports 7 | Verified peer conflict |
-| 008 | Self-hosted fonts; no third-party runtime requests | Privacy; offline |
-| 009 | Dark-first AUREUS; light mode via re-derived tokens | Verified contrast |
-| 010 | v2 built beside v1; v1 untouched until cutover | Preservation constraint |
+Replaced in revision 2 by `ARCHITECTURE_DECISION_RECORD.md` (ADR-001…015), which supersedes the ten Phase 1 ADRs. Notably ADR-003 supersedes the "pin TypeScript ~6.0.3" decision.

@@ -1,8 +1,16 @@
 # SpendWise v1 — Feature Inventory
 
-**Date:** 2026-12-18 · All entries **[V-CODE]** unless tagged; behaviours marked **[V-TEST]** were exercised in headless Chromium with synthetic data.
+**Date:** 2026-12-18 (revision 2: 2026-12-20) · All entries **[V-CODE]** unless tagged; behaviours marked **[V-TEST]** were exercised in headless Chromium with synthetic data.
 
 **v2 disposition key:** **Keep** (same behaviour) · **Fix** (keep, correct the defect) · **Upgrade** (keep, materially better) · **Replace** (different design) · **Drop** · **Parity gate** = must exist in v2 before v1 can be retired.
+
+---
+
+## Revision 2 change log (Phase 2A)
+
+- **Income** is now in scope for v2 (approved amendment 3): it moves from "gap" to a planned core capability (§3, §4).
+- Currency, theme, and layout rows in §3 updated to the approved direction (INR default with extensible model; dark-first; adaptive with overrides).
+- Parity gate unchanged: FEAT-01…13 and FEAT-14. Income is a new capability, not a v1 parity item.
 
 ---
 
@@ -44,7 +52,8 @@ Confirmed absent **[V-CODE]**. These are candidate scope for v2 and are the subs
 | Gap | Note |
 |---|---|
 | Edit an expense | Only delete + re-add today |
-| Income, transfers, accounts, net worth | v1 is expenses-only |
+| Income | v1 is expenses-only. **In scope for 2.0:** income transactions, income categories, and income/spent/net and savings-rate figures |
+| Transfers, accounts, net worth | v1 has none; **not** in 2.0 scope |
 | Per-category budgets; budget history by month | Single global scalar |
 | Browse past/future months | Dashboard is locked to "now" |
 | Recurring / subscription expenses | — |
@@ -53,20 +62,20 @@ Confirmed absent **[V-CODE]**. These are candidate scope for v2 and are the subs
 | Import (CSV or backup) | Export only |
 | Full-fidelity backup/restore | CSV is lossy (drops ids, budget) |
 | Undo | — |
-| Multi-currency | `₹` hard-coded |
+| Currency model | `₹` hard-coded in v1. v2: INR default, currency code on every record, extensible registry; no currency conversion in 2.0 |
 | Offline use / installability | Depends on a CDN script; no manifest or service worker |
-| Dark mode, theming | — |
+| Dark mode, theming | v2 is dark-first; accessible light theme later; adaptive layout with manual override |
 | Keyboard shortcuts / command palette | — |
 | Multi-device sync | Out of scope for the local-first initial release; see risk register R-18 |
 | Authentication | Not needed for a local-only app |
 
 ## 3.1 Parity gate (what must exist before v1 can be retired)
 
-FEAT-01, 02, 03, 04, 05 (as information), 06, 07 (as information), 08 (as information), 09, 10, 11, 12 and 13 must all be present and covered by an automated test in v2. FEAT-14 must be present as visible copy. The list is also the Phase 6 acceptance checklist in `DEVELOPMENT_ROADMAP.md`.
+FEAT-01, 02, 03, 04, 05 (as information), 06, 07 (as information), 08 (as information), 09, 10, 11, 12 and 13 must all be present and covered by an automated test in v2. FEAT-14 must be present as visible copy. The list is also the Phase 6 acceptance checklist in `DEVELOPMENT_ROADMAP.md`. Income tracking is delivered in Phase 6 alongside parity but is not a v1 parity item.
 
 ## 4. Categories (seed data)
 
-`Food · Transport · Shopping · Bills · Entertainment · Education · Health · Other` — 8 strings, no colours or icons. In v2 these become **system categories** with stable ids (so renaming the label never breaks data), plus an **Uncategorised** system category for anything the migration cannot map.
+`Food · Transport · Shopping · Bills · Entertainment · Education · Health · Other` — 8 strings, no colours or icons. In v2 these become **system categories** with stable ids (so renaming the label never breaks data), plus an **Uncategorised** system category for anything the migration cannot map. v2 also has **income categories** (seed list to be decided, D-14). All migrated v1 rows are expenses.
 
 ## 5. Behavioural details worth preserving
 

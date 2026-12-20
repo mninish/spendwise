@@ -1,10 +1,17 @@
 # SpendWise v1 — Existing System Audit
 
-**Date:** 2026-12-18 · **Subject:** `Personal-Expenses-Tracker.zip` (3 source files) · **Evidence tags:** see `PROJECT_CONTEXT.md` §1 (`[V-CODE]` read in source, `[V-TEST]` executed in headless Chromium with synthetic data, `[V-REG]` npm registry, `[ASSUMPTION]`, `[UNVERIFIED]`).
+**Date:** 2026-12-18 (revision 2: 2026-12-20) · **Subject:** `Personal-Expenses-Tracker.zip` (3 source files) · **Evidence tags:** see `PROJECT_CONTEXT.md` §1 (`[V-CODE]` read in source, `[V-TEST]` executed in headless Chromium with synthetic data, `[V-REG]` npm registry, `[ASSUMPTION]`, `[UNVERIFIED]`).
 
 Severity scale: **Critical** (data loss or wrong money shown in normal use) · **High** · **Medium** · **Low**.
 
 ---
+
+## Revision 2 change log (Phase 2A)
+
+- §2.1: added the real location of v1 in your repository **[USER]**.
+- §2.2 and §2.3: Git state and local environment are now **user-confirmed** rather than unverified.
+- §14: removed the two items now confirmed.
+- No audit finding (§§3–13) changed; all remain as originally verified.
 
 ## 1. Executive summary
 
@@ -31,6 +38,8 @@ SpendWise v1 is a small, clean, readable static web app (no build step, no frame
 
 ### 2.1 Repository contents [V-CODE]
 
+> **Revision 2 [USER]:** in your Git repository the same three files live at `personal-finance-tracker/Personal-Expenses-Tracker/`. The tree below is the layout inside the zip I audited.
+
 ```
 Personal-Expenses-Tracker/
 ├── index.html   671 lines   15,956 B
@@ -41,32 +50,26 @@ __MACOSX/…       (macOS resource-fork files, created by Finder when zipping; n
 
 Absent: `package.json`, lockfile, `README`, `LICENSE`, `.gitignore`, `.git`, tests, CI configuration, favicon, manifest, service worker. File modification times in the archive are 15 Sep (the author's clock).
 
-### 2.2 Git status and branch — **[UNVERIFIED]**
+### 2.2 Git status and branch — **[USER]-confirmed**
 
-The archive has no `.git` directory, and my sandbox working directory is not a repository. I therefore **cannot report the branch, cleanliness, remotes, or history**. Nothing was assumed.
+I cannot read your repository; these are your statements:
 
-Please run these read-only commands in your project folder and share the output if you want it recorded:
+| Item | Value |
+|---|---|
+| Repository | `https://github.com/mninish/spendwise` |
+| Active branch / original branch | `develop` / `main` |
+| Preservation tag | `v1-final` |
+| Original baseline commit | `8a4b09b` |
+| Seven Phase 1 documents | Already in `docs/` |
+| v1 vs the audited copy | Match after normalizing line endings |
 
-```bash
-git status --short --branch      # branch name + uncommitted changes
-git log --oneline -5             # recent history
-git remote -v                    # where it is hosted
-git tag --list                   # existing tags
-```
+Verification commands you can re-run at any time are in `PHASE_2A_BASELINE_REPORT.md` §6.1. Whether the repository is public is **[UNVERIFIED]** (see risk R-35).
 
-### 2.3 Local development environment — **[UNVERIFIED]**
+### 2.3 Local development environment — **[USER]-confirmed**
 
-My sandbox (not your machine): Linux 6.18, Node 22.23.5, npm 10.9.9, git 2.43.0, Chromium + Playwright preinstalled.
+Your machine: Windows, Visual Studio Code, Node.js v26.14.0, npm v11.21.3, Git v2.56.1.windows.2. (My own tests ran in a separate Linux cloud sandbox with Node 22.23.5; that is irrelevant to your machine.)
 
-For **your** machine, the proposed toolchain requires **[V-REG]**:
-
-| Requirement | Minimum | Source |
-|---|---|---|
-| Node.js | **22.12+** (Vitest 5 allows only `^22.12 \|\| ^24 \|\| >=26`; Vite 8 allows `^20.19 \|\| >=22.12`) | engines fields |
-| npm | 10+ (any version shipped with Node 22 works) | — |
-| Git | any recent | — |
-
-Check with: `node -v && npm -v && git --version`. **Node 20 would fail Vitest 5.** No Node requirement exists for v1 itself, which is opened directly in a browser.
+Against the Node ranges I recorded in Phase 1 **[V-P1]**: Vite `^20.19 || >=22.12`, Vitest `^22.12 || ^24 || >=26`, `react-router` `>=22.22.0`, `vite-plugin-pwa` `>=20.19`, Playwright `>=20` — Node 26.14.0 satisfies each by reading the range. Other packages are checked by npm at install time (`EBADENGINE`).
 
 ---
 
@@ -326,4 +329,4 @@ The audit is not all negative. v1 has: a clear, understandable feature set; sens
 
 ## 14. What this audit could not establish
 
-Git state and branch; the user's local toolchain; the real stored data (counts, anomalies, size); the hosting origin; behaviour in Safari/Firefox (tests ran in Chromium only); real-device performance; screen-reader behaviour (only automated + DOM checks were run); and whether Chart.js's current major version still renders v1's configuration (it was stubbed).
+The real stored data (counts, anomalies, size); the hosting origin; behaviour in Safari/Firefox (tests ran in Chromium only); real-device performance; screen-reader behaviour (only automated + DOM checks were run); and whether Chart.js's current major version still renders v1's configuration (it was stubbed).
